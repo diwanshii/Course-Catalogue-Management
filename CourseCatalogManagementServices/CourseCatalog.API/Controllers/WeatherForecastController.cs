@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace CourseCatalogManagementServices.Controllers
+namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
