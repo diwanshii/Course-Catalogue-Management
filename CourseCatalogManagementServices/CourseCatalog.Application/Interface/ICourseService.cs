@@ -15,7 +15,7 @@ namespace CourseCatalogManagementServices.CourseCatalog.Application.Interface
 
         Task<bool> DeleteCourseAsync(int id);
 
-        Task<bool> EnrollCourseAsync(int id);
+        
     }
 }
 

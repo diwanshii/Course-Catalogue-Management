@@ -8,6 +8,6 @@
         public Task<bool> UpdateCourseAsync(int id);
         public Task<bool> DeleteCourseAsync(int id);
 
-        public Task<bool> EnrollCourseAsync(int id);
+        
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace CourseCatalogManagementServices.CourseCatalog.Domain
 {
@@ -12,5 +13,9 @@ namespace CourseCatalogManagementServices.CourseCatalog.Domain
         public string PasswordHashed { get; set; }
         [Required]
         public string Role { get; set; }
+        
+        public int AvailableLimit { get; set; }
+        public ICollection<Enrollment> Enrollments { get; set; }
+
     }
 }

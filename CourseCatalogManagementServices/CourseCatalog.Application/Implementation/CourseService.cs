@@ -36,8 +36,5 @@ public class CourseService : ICourseService
         return await _courseRepository.DeleteCourseAsync(id);
     }
 
-    public async Task<bool> EnrollCourseAsync(int id)
-    {
-        return await _courseRepository.EnrollCourseAsync(id);
-    }
+   
 }

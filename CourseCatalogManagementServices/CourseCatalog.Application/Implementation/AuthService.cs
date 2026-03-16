@@ -24,7 +24,8 @@ public class AuthService : IAuthService
         User user = new User
         {
             UserName = registerDTO.UserName,
-            Role = registerDTO.Role
+            Role = registerDTO.Role,
+            AvailableLimit = (registerDTO.Role == "Student"?5:0)
         };
 
         var passwordHasher = new PasswordHasher<User>();

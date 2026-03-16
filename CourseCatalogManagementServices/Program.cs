@@ -1,3 +1,4 @@
+using CourseCatalogManagementServices.CourseCatalog.Application.Implementation;
 using CourseCatalogManagementServices.CourseCatalog.Application.Interface;
 using CourseCatalogManagementServices.CourseCatalog.Domain.Interface;
 using CourseCatalogManagementServices.CourseCatalog.Infrastructure;
@@ -43,6 +44,8 @@ builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 
 var app = builder.Build();
 

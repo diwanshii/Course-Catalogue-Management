@@ -21,5 +21,6 @@ namespace CourseCatalogManagementServices.CourseCatalog.Domain
         [Range(1,30)]
         public int Capacity { get; set; }
         public string CourseTag { get; set; }
+        public ICollection<Enrollment> Enrollments { get; set; }
     }
 }

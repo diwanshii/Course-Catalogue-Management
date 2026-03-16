@@ -20,14 +20,14 @@ namespace CourseCatalogManagementServices.CourseCatalog.Infrastructure.Implement
         public async Task<IEnumerable<Course>> GetCoursesAsync(int PageNo)
         {
             int PageSize = 10;
-            var Courses = await _context.Courses.ToListAsync();
-            return  Courses.Skip((PageNo-1)*PageSize).Take(PageSize);
+            
+            return await _context.Courses.Skip((PageNo-1)*PageSize).Take(PageSize).ToListAsync();
         }
 
         public async Task<Course> CreateCourseAsync(Course course)
         {
             await _context.Courses.AddAsync(course);
-            _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
             return course;
         }
 
@@ -53,21 +53,7 @@ namespace CourseCatalogManagementServices.CourseCatalog.Infrastructure.Implement
             return true;
 
         }
+        
 
-        public async Task<bool> EnrollCourseAsync(int id)
-        {
-            Course FoundCourse = await GetByIDAsync(id);
-            if (FoundCourse == null)
-            {
-                return false;
-            }
-            if (FoundCourse.Capacity > 0)
-            {
-                FoundCourse.Capacity--;
-                await _context.SaveChangesAsync();
-                return true;
-            }
-            return false;
-        }
     }
 }

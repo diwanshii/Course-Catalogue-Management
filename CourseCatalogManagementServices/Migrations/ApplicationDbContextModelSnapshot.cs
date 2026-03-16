@@ -128,6 +128,49 @@ namespace CourseCatalogManagementServices.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CourseCatalogManagementServices.CourseCatalog.Domain.Enrollment", b =>
+                {
+                    b.Property<int>("EnrollmentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnrollmentID"));
+
+                    b.Property<int>("CourseID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("EnrollmentID");
+
+                    b.HasIndex("CourseID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("Enrollments");
+
+                    b.HasData(
+                        new
+                        {
+                            EnrollmentID = 1,
+                            CourseID = 2,
+                            UserID = 5
+                        },
+                        new
+                        {
+                            EnrollmentID = 2,
+                            CourseID = 2,
+                            UserID = 6
+                        },
+                        new
+                        {
+                            EnrollmentID = 3,
+                            CourseID = 1,
+                            UserID = 5
+                        });
+                });
+
             modelBuilder.Entity("CourseCatalogManagementServices.CourseCatalog.Domain.User", b =>
                 {
                     b.Property<int>("UserID")
@@ -135,6 +178,9 @@ namespace CourseCatalogManagementServices.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserID"));
+
+                    b.Property<int>("AvailableLimit")
+                        .HasColumnType("int");
 
                     b.Property<string>("PasswordHashed")
                         .IsRequired()
@@ -152,6 +198,35 @@ namespace CourseCatalogManagementServices.Migrations
                     b.HasKey("UserID");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("CourseCatalogManagementServices.CourseCatalog.Domain.Enrollment", b =>
+                {
+                    b.HasOne("CourseCatalogManagementServices.CourseCatalog.Domain.Course", "Course")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("CourseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CourseCatalogManagementServices.CourseCatalog.Domain.User", "user")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("user");
+                });
+
+            modelBuilder.Entity("CourseCatalogManagementServices.CourseCatalog.Domain.Course", b =>
+                {
+                    b.Navigation("Enrollments");
+                });
+
+            modelBuilder.Entity("CourseCatalogManagementServices.CourseCatalog.Domain.User", b =>
+                {
+                    b.Navigation("Enrollments");
                 });
 #pragma warning restore 612, 618
         }

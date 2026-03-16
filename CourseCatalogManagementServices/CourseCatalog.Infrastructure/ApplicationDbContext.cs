@@ -9,8 +9,40 @@ namespace CourseCatalogManagementServices.CourseCatalog.Infrastructure
 
         public DbSet<Course> Courses { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<Enrollment> Enrollments { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Enrollment>()
+       .HasOne(e => e.user)
+       .WithMany(u => u.Enrollments)
+       .HasForeignKey(e => e.UserID);
+
+            modelBuilder.Entity<Enrollment>()
+                .HasOne(e => e.Course)
+                .WithMany(c => c.Enrollments)
+                .HasForeignKey(e => e.CourseID);
+
+            modelBuilder.Entity<Enrollment>().HasData(
+                new Enrollment
+                {
+                    EnrollmentID=1,
+                    UserID=5,
+                    CourseID=2,
+                    
+                },new Enrollment {
+                    EnrollmentID= 2,
+                    UserID= 6,
+                    CourseID= 2,
+                    
+                },new Enrollment
+                {
+                EnrollmentID= 3,
+                UserID= 5,
+                CourseID=1,
+                
+                });
+
+
             modelBuilder.Entity<Course>().HasData(
                 new Course
                 {
