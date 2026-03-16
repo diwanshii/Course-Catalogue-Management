@@ -1,4 +1,5 @@
-﻿using CourseCatalogManagementServices.CourseCatalog.Domain;
+﻿using CourseCatalogManagementServices.CourseCatalog.Application.Interface;
+using CourseCatalogManagementServices.CourseCatalog.Domain;
 using CourseCatalogManagementServices.CourseCatalog.Domain.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
@@ -12,18 +13,20 @@ namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
     public class CourseController : ControllerBase
     {
 
-        private readonly ICourseRepository _courseRepository;
-        public CourseController(ICourseRepository courseRepository)
+        private readonly ICourseService _courseService;
+        public CourseController(ICourseService courseService)
         {
-            _courseRepository = courseRepository;
+            _courseService = courseService;
         }
-        [HttpGet]
+        [HttpGet("/{PageNo}")]
         [Authorize]
-        public async Task<IActionResult> GetCourses()
+        public async Task<IActionResult> GetCourses(int PageNo)
         {
+            
             try
             {
-                var Courses = await _courseRepository.GetCoursesAsync();
+                var Courses = await _courseService.GetCoursesAsync(PageNo);
+                
                 return Ok(Courses);
             }
             catch (Exception ex)
@@ -38,7 +41,7 @@ namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
         {
             try
             {
-                var FoundCourse = await _courseRepository.GetByIDAsync(id);
+                var FoundCourse = await _courseService.GetByIdAsync(id);
                 if (FoundCourse == null)
                 {
                     return NotFound(new { Message = "Course not found" });
@@ -62,7 +65,7 @@ namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
                     return BadRequest(ModelState);
                 }
 
-               await _courseRepository.CreateCourseAsync(course);
+               await _courseService.CreateCourseAsync(course);
 
                 return CreatedAtAction(nameof(GetCourseById), new { id = course.CourseID }, course);
             }
@@ -80,12 +83,12 @@ namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
         {
             try
             {
-                var FoundCourse = await _courseRepository.GetByIDAsync(id);
+                var FoundCourse = await _courseService.GetByIdAsync(id);
                 if(FoundCourse == null)
                 {
                     return NotFound(new {Message="Course not available for deletion"});
                 }
-                _courseRepository.DeleteCourseAsync(id);
+                _courseService.DeleteCourseAsync(id);
                 return NoContent();
             }
             catch(Exception ex)
@@ -99,7 +102,7 @@ namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
         public async Task<IActionResult> PatchCourse(int id, JsonPatchDocument<Course> patchDoc)
         { if (patchDoc == null)
                 return BadRequest();
-           var course = await _courseRepository.GetByIDAsync(id);
+           var course = await _courseService.GetByIdAsync(id);
             if (course == null) return NotFound();
             patchDoc.ApplyTo(course, error =>
             {
@@ -117,7 +120,7 @@ namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
 
         public async Task<IActionResult> Enroll(int id)
         {
-            var Enrolled= await _courseRepository.EnrollCourseAsync(id);
+            var Enrolled= await _courseService.EnrollCourseAsync(id);
 
             if (Enrolled==false)
             {

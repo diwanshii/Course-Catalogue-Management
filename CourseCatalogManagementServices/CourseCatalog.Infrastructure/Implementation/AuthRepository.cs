@@ -3,13 +3,13 @@ using CourseCatalogManagementServices.CourseCatalog.Domain.Interface;
 using CourseCatalogManagementServices.CourseCatalog.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
-namespace CourseCatalogManagementServices.CourseCatalog.Application.Implementation
+namespace CourseCatalogManagementServices.CourseCatalog.Infrastructure.Implementation
 {
-    public class LoginRepository:ILoginRepository
+    public class AuthRepository:IAuthRepository
     {
         private readonly ApplicationDbContext _context;
 
-        public LoginRepository(ApplicationDbContext context)
+        public AuthRepository(ApplicationDbContext context)
         {
             _context = context; 
         }

@@ -10,73 +10,34 @@ using System.Text;
 
 namespace CourseCatalogManagementServices.CourseCatalog.API.Controllers
 {
-    [Route("/auth")]
     [ApiController]
-    public class AuthController : Controller
+    [Route("auth")]
+    public class AuthController : ControllerBase
     {
-        private readonly ILoginRepository _loginRepository;
-        private readonly IConfiguration _configuration;
+        private readonly IAuthService _authService;
 
-        public AuthController(ILoginRepository loginRepository, IConfiguration configuration)
+        public AuthController(IAuthService authService)
         {
-            _loginRepository = loginRepository;
-            _configuration = configuration;
+            _authService = authService;
         }
-        [HttpPost("/register")]
-        public async Task<IActionResult> Register(RegisterDTO registerDTO)
-        {
-            User user = new User
-            {
-                UserName = registerDTO.UserName,
-               
-                Role = registerDTO.Role
-            };
-            user.PasswordHashed = new PasswordHasher<User>().
-                                   HashPassword(user, registerDTO.Password);
 
-            await _loginRepository.CreateUserAsync(user);
+        [HttpPost("register")]
+        public async Task<IActionResult> Register(RegisterDTO dto)
+        {
+            await _authService.RegisterAsync(dto);
+
             return Ok("User Created");
         }
-        [HttpPost("/login")]
-        public async Task<IActionResult> Login(LoginDTO loginDTO) { 
-            User? user =await _loginRepository.GetUserAsync(loginDTO.UserName);
-            if (user == null)
-            {
-                return Unauthorized("No such user found");
-            }
 
-            if (new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHashed,loginDTO.Password) == PasswordVerificationResult.Failed) {
-                return Unauthorized("Wrong Password");
-            }
-            
-
-            var token =GenerateToken(user);
-            return Ok(new { token });
-        }
-
-
-        private string GenerateToken(User user)
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginDTO dto)
         {
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.Name, user.UserName),
-                new Claim(ClaimTypes.Role, user.Role)
-            };
+            var token = await _authService.LoginAsync(dto);
 
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_configuration["Jwt:Key"])
-                );
+            if (token == null)
+                return Unauthorized("Invalid credentials");
 
-            var creds = new SigningCredentials(
-        key, SecurityAlgorithms.HmacSha256);
-
-
-            var token = new JwtSecurityToken(
-                claims: claims,
-                expires: DateTime.Now.AddMinutes(60),
-                signingCredentials: creds);
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            return Ok(new { token });
         }
     }
 }

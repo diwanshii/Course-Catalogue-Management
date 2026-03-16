@@ -3,7 +3,7 @@ using CourseCatalogManagementServices.CourseCatalog.Domain.Interface;
 using CourseCatalogManagementServices.CourseCatalog.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
-namespace CourseCatalogManagementServices.CourseCatalog.Application.Implementation
+namespace CourseCatalogManagementServices.CourseCatalog.Infrastructure.Implementation
 {
     public class CourseRepository:ICourseRepository
     {
@@ -17,9 +17,11 @@ namespace CourseCatalogManagementServices.CourseCatalog.Application.Implementati
             return await _context.Courses.FindAsync(id);
         }
 
-        public async Task<IEnumerable<Course>> GetCoursesAsync()
+        public async Task<IEnumerable<Course>> GetCoursesAsync(int PageNo)
         {
-            return await _context.Courses.ToListAsync();
+            int PageSize = 10;
+            var Courses = await _context.Courses.ToListAsync();
+            return  Courses.Skip((PageNo-1)*PageSize).Take(PageSize);
         }
 
         public async Task<Course> CreateCourseAsync(Course course)
